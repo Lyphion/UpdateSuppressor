@@ -1,13 +1,11 @@
 package dev.lyphium.suppressor.command;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.lyphium.suppressor.manager.RegionManager;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import io.papermc.paper.command.brigadier.Commands;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
-import org.bukkit.command.CommandSender;
 
 public final class SuppressorReloadCommand implements SubCommand {
 
@@ -26,17 +24,15 @@ public final class SuppressorReloadCommand implements SubCommand {
     public LiteralCommandNode<CommandSourceStack> construct() {
         return Commands.literal(name)
                 .executes(ctx -> {
-                    final CommandSender executor = SubCommand.getExecutor(ctx);
-
                     try {
                         regionManager.loadRegions();
 
-                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.reload.success")));
+                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.reload.success")));
+                        return 1;
                     } catch (Exception e) {
-                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.reload.failure")));
+                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.reload.failure")));
+                        return 0;
                     }
-
-                    return Command.SINGLE_SUCCESS;
                 })
                 .build();
     }

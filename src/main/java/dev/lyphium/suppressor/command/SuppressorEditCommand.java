@@ -1,6 +1,5 @@
 package dev.lyphium.suppressor.command;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.lyphium.suppressor.data.SuppressorRegion;
 import dev.lyphium.suppressor.manager.RegionManager;
@@ -13,7 +12,6 @@ import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.command.CommandSender;
 
 @SuppressWarnings("UnstableApiUsage")
 public final class SuppressorEditCommand implements SubCommand {
@@ -35,8 +33,6 @@ public final class SuppressorEditCommand implements SubCommand {
                 .then(Commands.argument("pos1", ArgumentTypes.blockPosition())
                         .then(Commands.argument("pos2", ArgumentTypes.blockPosition())
                                 .executes(ctx -> {
-                                    final CommandSender executor = SubCommand.getExecutor(ctx);
-
                                     final BlockPosition pos1 = ctx.getArgument("pos1", BlockPositionResolver.class).resolve(ctx.getSource());
                                     final BlockPosition pos2 = ctx.getArgument("pos2", BlockPositionResolver.class).resolve(ctx.getSource());
 
@@ -50,23 +46,23 @@ public final class SuppressorEditCommand implements SubCommand {
                                     final Location location = ctx.getSource().getLocation();
                                     final World world = location.getWorld();
 
-                                    final SuppressorRegion newRegion = new SuppressorRegion(world.getName(), minX, minY, minZ, maxX, maxY, maxZ);
+                                    final SuppressorRegion newRegion = new SuppressorRegion(world.getKey(), minX, minY, minZ, maxX, maxY, maxZ);
                                     final SuppressorRegion oldRegion = regionManager.getRegion(location);
 
                                     if (oldRegion == null) {
-                                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.edit.unknown")));
-                                        return Command.SINGLE_SUCCESS;
+                                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.edit.unknown")));
+                                        return 0;
                                     }
 
                                     regionManager.removeRegion(oldRegion);
                                     final boolean success = regionManager.addRegion(newRegion);
                                     if (success) {
-                                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.edit.success")));
+                                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.edit.success")));
+                                        return 1;
                                     } else {
-                                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.edit.duplicate")));
+                                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.edit.duplicate")));
+                                        return 0;
                                     }
-
-                                    return Command.SINGLE_SUCCESS;
                                 })
                         )
                 )

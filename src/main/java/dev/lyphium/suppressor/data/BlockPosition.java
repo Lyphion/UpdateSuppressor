@@ -1,4 +1,6 @@
 package dev.lyphium.suppressor.data;
 
-public record BlockPosition(String world, int x, int y, int z) {
+import net.kyori.adventure.key.Key;
+
+public record BlockPosition(Key world, int x, int y, int z) {
 }

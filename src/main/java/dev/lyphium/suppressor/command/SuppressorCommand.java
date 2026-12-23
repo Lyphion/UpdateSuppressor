@@ -8,16 +8,12 @@ import io.papermc.paper.command.brigadier.Commands;
 import lombok.AccessLevel;
 import lombok.Getter;
 
-/**
- * Main command for managing the plugin.
- */
+/// Main command for managing the plugin.
 public final class SuppressorCommand {
 
     public static final String DESCRIPTION = "Central command for update suppression";
 
-    /**
-     * Collection of all available sub commands.
-     */
+    /// Collection of all available sub commands.
     @Getter(AccessLevel.PACKAGE)
     private final SubCommand[] subCommands;
 

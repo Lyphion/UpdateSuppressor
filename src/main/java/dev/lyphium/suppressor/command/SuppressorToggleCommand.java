@@ -1,6 +1,5 @@
 package dev.lyphium.suppressor.command;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.lyphium.suppressor.manager.RegionManager;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -27,21 +26,19 @@ public final class SuppressorToggleCommand implements SubCommand {
 
     public LiteralCommandNode<CommandSourceStack> construct() {
         return Commands.literal(name)
-                .requires(s -> s.getExecutor() instanceof Player)
                 .executes(ctx -> {
-                    if (!(ctx.getSource().getExecutor() instanceof Player player))
-                        return Command.SINGLE_SUCCESS;
+                    final Player player = ctx.getSource().getPlayerOrThrow();
 
                     final UUID uuid = player.getUniqueId();
                     if (regionManager.getShowOutlines().contains(uuid)) {
                         regionManager.getShowOutlines().remove(uuid);
-                        player.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.toggle.hide")));
+                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.toggle.hide")));
                     } else {
                         regionManager.getShowOutlines().add(uuid);
-                        player.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.toggle.show")));
+                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.toggle.show")));
                     }
 
-                    return Command.SINGLE_SUCCESS;
+                    return 1;
                 })
                 .build();
     }

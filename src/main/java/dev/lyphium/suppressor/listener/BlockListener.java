@@ -28,12 +28,14 @@ public final class BlockListener implements Listener {
 
     @EventHandler
     private void onInteract(PlayerInteractEvent event) {
-        if (event.getAction() != Action.PHYSICAL)
+        if (event.getAction() != Action.PHYSICAL) {
             return;
+        }
 
         final Block block = event.getClickedBlock();
-        if (block == null)
+        if (block == null) {
             return;
+        }
 
         if (isInRegion(block)) {
             event.setCancelled(true);
@@ -108,6 +110,6 @@ public final class BlockListener implements Listener {
     }
 
     private boolean isInRegion(Block block) {
-        return regionManager.isInRegion(block.getWorld().getName(), block.getX(), block.getY(), block.getZ());
+        return regionManager.isInRegion(block.getWorld().getKey(), block.getX(), block.getY(), block.getZ());
     }
 }

@@ -1,6 +1,5 @@
 package dev.lyphium.suppressor.command;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
@@ -10,7 +9,6 @@ import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
-import org.bukkit.command.CommandSender;
 
 @SuppressWarnings("SameReturnValue")
 public final class SuppressorHelpCommand implements SubCommand {
@@ -34,14 +32,13 @@ public final class SuppressorHelpCommand implements SubCommand {
     }
 
     private int handle(CommandContext<CommandSourceStack> ctx) {
-        final CommandSender executor = ctx.getSource().getExecutor() == null ? ctx.getSource().getSender() : ctx.getSource().getExecutor();
-
-        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.help.menu")));
+        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.help.menu")));
 
         // Format all sub commands, and filter with missing permission
         for (final SubCommand command : parent.getSubCommands()) {
-            if (command.getMinimumPermission() != null && !executor.hasPermission(command.getMinimumPermission()))
+            if (command.getMinimumPermission() != null && !ctx.getSource().getSender().hasPermission(command.getMinimumPermission())) {
                 continue;
+            }
 
             final TextComponent.Builder builder = Component.text()
                     .content("» ").color(NamedTextColor.GRAY)
@@ -49,9 +46,9 @@ public final class SuppressorHelpCommand implements SubCommand {
                     .append(Component.text(": ", NamedTextColor.GRAY))
                     .append(command.getDescription().color(NamedTextColor.WHITE));
 
-            executor.sendMessage(builder.build());
+            ctx.getSource().sendReply(builder.build());
         }
 
-        return Command.SINGLE_SUCCESS;
+        return 1;
     }
 }

@@ -1,6 +1,5 @@
 package dev.lyphium.suppressor.command;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.lyphium.suppressor.data.SuppressorRegion;
 import dev.lyphium.suppressor.manager.RegionManager;
@@ -9,7 +8,6 @@ import io.papermc.paper.command.brigadier.Commands;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
-import org.bukkit.command.CommandSender;
 
 public final class SuppressorRemoveCommand implements SubCommand {
 
@@ -28,18 +26,17 @@ public final class SuppressorRemoveCommand implements SubCommand {
     public LiteralCommandNode<CommandSourceStack> construct() {
         return Commands.literal(name)
                 .executes(ctx -> {
-                    final CommandSender executor = SubCommand.getExecutor(ctx);
                     final Location location = ctx.getSource().getLocation();
 
                     final SuppressorRegion region = regionManager.getRegion(location);
                     if (region != null) {
                         regionManager.removeRegion(region);
-                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.remove.success")));
+                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.remove.success")));
+                        return 1;
                     } else {
-                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.remove.unknown")));
+                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.remove.unknown")));
+                        return 0;
                     }
-
-                    return Command.SINGLE_SUCCESS;
                 })
                 .build();
     }

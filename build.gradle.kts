@@ -8,7 +8,7 @@ plugins {
 }
 
 group = "dev.lyphium"
-version = "1.0.3"
+version = "1.0.4"
 description = "Simple update suppressor plugin"
 
 dependencies {
@@ -16,9 +16,6 @@ dependencies {
 
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
-
-    testCompileOnly("org.projectlombok:lombok:1.18.48")
-    testAnnotationProcessor("org.projectlombok:lombok:1.18.48")
 }
 
 java {

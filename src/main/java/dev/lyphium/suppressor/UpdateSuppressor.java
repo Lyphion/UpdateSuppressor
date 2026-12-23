@@ -54,9 +54,9 @@ public final class UpdateSuppressor extends JavaPlugin {
         store.defaultLocale(Locale.ENGLISH);
 
         ResourceBundle bundle = ResourceBundle.getBundle("suppressor", Locale.ENGLISH);
-        store.registerAll(Locale.ENGLISH, bundle, true);
+        store.registerAll(Locale.ENGLISH, bundle, false);
         bundle = ResourceBundle.getBundle("suppressor", Locale.GERMAN);
-        store.registerAll(Locale.GERMAN, bundle, true);
+        store.registerAll(Locale.GERMAN, bundle, false);
 
         GlobalTranslator.translator().addSource(store);
     }

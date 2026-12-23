@@ -1,6 +1,5 @@
 package dev.lyphium.suppressor.command;
 
-import com.mojang.brigadier.Command;
 import com.mojang.brigadier.tree.LiteralCommandNode;
 import dev.lyphium.suppressor.data.SuppressorRegion;
 import dev.lyphium.suppressor.manager.RegionManager;
@@ -12,7 +11,6 @@ import io.papermc.paper.math.BlockPosition;
 import lombok.Getter;
 import net.kyori.adventure.text.Component;
 import org.bukkit.World;
-import org.bukkit.command.CommandSender;
 
 @SuppressWarnings("UnstableApiUsage")
 public final class SuppressorAddCommand implements SubCommand {
@@ -34,8 +32,6 @@ public final class SuppressorAddCommand implements SubCommand {
                 .then(Commands.argument("pos1", ArgumentTypes.blockPosition())
                         .then(Commands.argument("pos2", ArgumentTypes.blockPosition())
                                 .executes(ctx -> {
-                                    final CommandSender executor = SubCommand.getExecutor(ctx);
-
                                     final BlockPosition pos1 = ctx.getArgument("pos1", BlockPositionResolver.class).resolve(ctx.getSource());
                                     final BlockPosition pos2 = ctx.getArgument("pos2", BlockPositionResolver.class).resolve(ctx.getSource());
 
@@ -47,16 +43,16 @@ public final class SuppressorAddCommand implements SubCommand {
                                     final int maxZ = Math.max(pos1.blockZ(), pos2.blockZ());
 
                                     final World world = ctx.getSource().getLocation().getWorld();
-                                    final SuppressorRegion region = new SuppressorRegion(world.getName(), minX, minY, minZ, maxX, maxY, maxZ);
+                                    final SuppressorRegion region = new SuppressorRegion(world.getKey(), minX, minY, minZ, maxX, maxY, maxZ);
 
                                     final boolean success = regionManager.addRegion(region);
                                     if (success) {
-                                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.add.success")));
+                                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.add.success")));
+                                        return 1;
                                     } else {
-                                        executor.sendMessage(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.add.duplicate")));
+                                        ctx.getSource().sendReply(Component.translatable("suppressor.chat.prefix").append(Component.translatable("suppressor.command.suppressor.add.duplicate")));
+                                        return 0;
                                     }
-
-                                    return Command.SINGLE_SUCCESS;
                                 })
                         )
                 )
